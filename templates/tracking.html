@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MabarQueue VIP - Pelacak Antrean</title>
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Color Mode Initializer -->
+    <script>
+        (function() {
+            const storedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', storedTheme);
+        })();
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0b0f19 0%, #0f172a 60%, #1e1b4b 100%);
+            color: #f3f4f6;
+        }
+
+        [data-bs-theme="light"] body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #e2e8f0 100%);
+            color: #1e293b;
+        }
+
+        .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+        .glow-circle-1 {
+            width: 300px;
+            height: 300px;
+            background: #6366f1;
+            top: 10%;
+            left: 10%;
+        }
+        .glow-circle-2 {
+            width: 400px;
+            height: 400px;
+            background: #d946ef;
+            bottom: 10%;
+            right: 10%;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 650px;
+            z-index: 10;
+        }
+
+        [data-bs-theme="dark"] .glass-card {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-bs-theme="light"] .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+        }
+
+        .tracking-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .booking-code-badge {
+            font-family: monospace;
+            padding: 0.5rem 1.25rem;
+            border-radius: 30px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        [data-bs-theme="dark"] .booking-code-badge {
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: #d8b4fe;
+        }
+
+        [data-bs-theme="light"] .booking-code-badge {
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.25);
+            color: #6d28d9;
+        }
+
+        .status-container {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        [data-bs-theme="dark"] .status-container {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        [data-bs-theme="light"] .status-container {
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .status-title {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Status colors */
+        [data-bs-theme="dark"] .color-pending_payment { color: #f3f4f6; }
+        [data-bs-theme="light"] .color-pending_payment { color: #1e293b; }
+        .color-waiting { color: #3b82f6; } /* Blue */
+        .color-ready_check { color: #f59e0b; } /* Amber */
+        .color-playing { color: #10b981; } /* Emerald */
+        .color-paused { color: #9ca3af; } /* Grey */
+        .color-skipped { color: #f43f5e; } /* Rose */
+        .color-finished { color: #10b981; } /* Green */
+        .color-cancelled { color: #f43f5e; } /* Rose */
+        .color-expired { color: #6b7280; } /* Grey */
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        [data-bs-theme="dark"] .bg-pending_payment { background-color: #f3f4f6; }
+        [data-bs-theme="light"] .bg-pending_payment { background-color: #64748b; }
+        .bg-waiting { background-color: #3b82f6; }
+        .bg-ready_check { background-color: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+        .bg-playing { background-color: #10b981; box-shadow: 0 0 10px #10b981; }
+        .bg-paused { background-color: #9ca3af; }
+        .bg-skipped { background-color: #f43f5e; }
+        .bg-finished { background-color: #10b981; }
+        .bg-cancelled { background-color: #f43f5e; }
+        .bg-expired { background-color: #6b7280; }
+
+        .queue-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .queue-info-card {
+            border-radius: 16px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        [data-bs-theme="dark"] .queue-info-card {
+            background: rgba(15, 23, 42, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        [data-bs-theme="light"] .queue-info-card {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .info-card-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        [data-bs-theme="dark"] .info-card-val {
+            color: white;
+        }
+
+        [data-bs-theme="light"] .info-card-val {
+            color: #0f172a;
+        }
+
+        .order-details-table {
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        [data-bs-theme="dark"] .order-details-table {
+            background: rgba(15, 23, 42, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        [data-bs-theme="light"] .order-details-table {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+        }
+
+        [data-bs-theme="dark"] .detail-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        [data-bs-theme="light"] .detail-row {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+        
+        .detail-val {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        [data-bs-theme="dark"] .detail-val {
+            color: white;
+        }
+
+        [data-bs-theme="light"] .detail-val {
+            color: #0f172a;
+        }
+
+        .btn-action {
+            border-radius: 12px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-checkin {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: none;
+            color: black;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            animation: pulse-glowing 2s infinite;
+        }
+        .btn-checkin:hover {
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.6);
+            transform: translateY(-2px);
+            color: black;
+        }
+
+        .btn-pause {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+        .btn-pause:hover {
+            background: rgba(239, 68, 68, 0.3);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-resume {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        .btn-resume:hover {
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .alert {
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+
+        @keyframes pulse-glowing {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Glow background objects -->
+    <div class="glow-circle glow-circle-1"></div>
+    <div class="glow-circle glow-circle-2"></div>
+
+    <!-- Floating Theme Toggle -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+        <button id="theme-toggle-btn" class="btn btn-sm" onclick="toggleTheme()"></button>
+    </div>
+
+    <div class="glass-card">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="tracking-header">
+            <h4 class="text-body-emphasis mb-2">Pelacak Antrean Mabar</h4>
+            <div class="booking-code-badge">{{ order.booking_code }}</div>
+        </div>
+
+        <!-- Real-time Status Box -->
+        <div class="status-container">
+            <div class="status-title">Status Anda Saat Ini</div>
+            <div class="status-value color-{{ order.status }}">
+                <span class="status-indicator bg-{{ order.status }}"></span>
+                {% if order.status == 'pending_payment' %}
+                    Pending Pembayaran
+                {% elif order.status == 'waiting' %}
+                    Dalam Antrean
+                {% elif order.status == 'ready_check' %}
+                    Ready Check
+                {% elif order.status == 'playing' %}
+                    Sedang Bermain
+                {% elif order.status == 'paused' %}
+                    Istirahat (Paused)
+                {% elif order.status == 'skipped' %}
+                    Terlewat (Skipped)
+                {% elif order.status == 'finished' %}
+                    Selesai
+                {% elif order.status == 'cancelled' %}
+                    Dibatalkan
+                {% elif order.status == 'expired' %}
+                    Kedaluwarsa
+                {% else %}
+                    {{ order.status }}
+                {% endif %}
+            </div>
+            {% if order.status == 'ready_check' %}
+                <p class="text-warning small mb-0 mt-2 fw-bold">
+                    <i class="fa-solid fa-triangle-exclamation animate-bounce"></i> Streamer memanggil Anda! Silakan klik "Saya Siap Main" untuk bergabung.
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- Position & Est Wait Time (Only if in queue) -->
+        {% if order.status in ['waiting', 'ready_check'] %}
+            <div class="queue-info-grid">
+                <div class="queue-info-card">
+                    <div class="status-title"><i class="fa-solid fa-hashtag text-primary"></i> Posisi Antrean</div>
+                    <div class="info-card-val text-primary">{{ position }}</div>
+                </div>
+                <div class="queue-info-card">
+                    <div class="status-title"><i class="fa-solid fa-clock text-warning"></i> Estimasi Tunggu</div>
+                    <div class="info-card-val text-warning">{{ est_time }} <span class="fs-6 fw-normal text-muted">menit</span></div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Order details block -->
+        <div class="order-details-table">
+            <div class="detail-row">
+                <span class="detail-label">Nama Pelanggan</span>
+                <span class="detail-val">{{ order.customer_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Game ID / Nickname</span>
+                <span class="detail-val">{{ order.game_id }} &bull; {{ order.nickname_game }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Partner Streamer</span>
+                <span class="detail-val">{{ order.streamer.name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Jenis Layanan</span>
+                <span class="detail-val capitalize">
+                    {% if order.priority == 1 %}
+                        <span class="text-pink"><i class="fa-solid fa-bolt"></i> Fast Track</span>
+                    {% else %}
+                        <span class="text-info"><i class="fa-solid fa-users"></i> Regular</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Sisa Sesi Pertandingan</span>
+                <span class="detail-val text-success fw-bold">{{ order.remaining_match }} dari {{ order.total_match }} Match</span>
+            </div>
+            {% if order.skip_count > 0 %}
+                <div class="detail-row">
+                    <span class="detail-label">Terlewat Ready Check</span>
+                    <span class="detail-val text-danger fw-bold">{{ order.skip_count }} kali</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Interactive action buttons -->
+        <div class="row g-2 mb-4">
+            <!-- Check-in Button (only on ready check) -->
+            {% if order.status == 'ready_check' %}
+                <div class="col-12">
+                    <form action="{{ url_for('customer.check_in', booking_code=order.booking_code) }}" method="POST">
+                        <button type="submit" class="btn btn-action btn-checkin">
+                            <i class="fa-solid fa-gamepad me-2"></i> SAYA SIAP MAIN
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <!-- Pause Button (only when in queue) -->
+            {% if order.status in ['waiting', 'ready_check'] %}
+                <div class="col-12 mt-2">
+                    <form action="{{ url_for('customer.pause', booking_code=order.booking_code) }}" method="POST">
+                        <button type="submit" class="btn btn-action btn-pause">
+                            <i class="fa-solid fa-circle-pause me-2"></i> Pause / AFK Sementara
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <!-- Resume Button (only when paused) -->
+            {% if order.status == 'paused' %}
+                <div class="col-12">
+                    <form action="{{ url_for('customer.resume', booking_code=order.booking_code) }}" method="POST">
+                        <button type="submit" class="btn btn-action btn-resume">
+                            <i class="fa-solid fa-play me-2"></i> Lanjutkan Antrean (Resume)
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer link -->
+        <div class="text-center">
+            <a href="{{ url_for('customer.search') }}" class="text-muted text-decoration-none small">
+                <i class="fa-solid fa-magnifying-glass me-1"></i> Cari streamer lain
+            </a>
+            <span class="text-muted px-2">|</span>
+            <a href="{{ url_for('index') }}" class="text-muted text-decoration-none small">
+                <i class="fa-solid fa-house me-1"></i> Ke Halaman Utama
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Theme Toggle Logic -->
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeBtn(newTheme);
+        }
+
+        function updateThemeBtn(theme) {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                if (theme === 'dark') {
+                    btn.innerHTML = '<i class="fa-solid fa-sun me-1"></i> Terang';
+                    btn.className = 'btn btn-outline-warning btn-sm rounded-pill px-3';
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-moon me-1"></i> Gelap';
+                    btn.className = 'btn btn-outline-dark btn-sm rounded-pill px-3';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+            updateThemeBtn(currentTheme);
+        });
+    </script>
+
+    <!-- Auto reload tracking page every 5 seconds to fetch real-time updates -->
+    <script>
+        // Auto reload page if order status is active (waiting, ready_check, playing, paused)
+        const status = "{{ order.status }}";
+        const activeStatuses = ['waiting', 'ready_check', 'playing', 'paused', 'pending_payment'];
+        if (activeStatuses.includes(status)) {
+            setInterval(function() {
+                location.reload();
+            }, 5000); // 5 detik
+        }
+    </script>
+</body>
+</html>

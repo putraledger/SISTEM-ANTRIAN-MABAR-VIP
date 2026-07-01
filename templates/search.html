@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MabarQueue VIP - Cari Streamer</title>
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Color Mode Initializer -->
+    <script>
+        (function() {
+            const storedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', storedTheme);
+        })();
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding-bottom: 4rem;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0b0f19 0%, #0f172a 60%, #1e1b4b 100%);
+            color: #f3f4f6;
+        }
+
+        [data-bs-theme="light"] body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #e2e8f0 100%);
+            color: #1e293b;
+        }
+
+        .navbar-custom {
+            backdrop-filter: blur(12px);
+            transition: background 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .navbar-custom {
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        [data-bs-theme="light"] .navbar-custom {
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .navbar-brand-gradient {
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1 0%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+
+        .search-container {
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        [data-bs-theme="dark"] .search-container {
+            background: rgba(30, 41, 59, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-bs-theme="light"] .search-container {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+        }
+
+        .form-control-search {
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .form-control-search {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white !important;
+        }
+
+        [data-bs-theme="dark"] .form-control-search:focus {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: #6366f1;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        [data-bs-theme="light"] .form-control-search {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a !important;
+        }
+
+        [data-bs-theme="light"] .form-control-search:focus {
+            background: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border: none;
+            color: white;
+            border-radius: 16px;
+            padding: 0 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.5);
+            color: white;
+        }
+
+        /* Streamer Card Grid */
+        .streamer-card {
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        [data-bs-theme="dark"] .streamer-card {
+            background: rgba(30, 41, 59, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        [data-bs-theme="dark"] .streamer-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 15px 35px rgba(99, 102, 241, 0.15);
+            background: rgba(30, 41, 59, 0.55);
+            transform: translateY(-6px);
+        }
+
+        [data-bs-theme="light"] .streamer-card {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.02);
+        }
+        [data-bs-theme="light"] .streamer-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 15px 35px rgba(99, 102, 241, 0.08);
+            background: #ffffff;
+            transform: translateY(-6px);
+        }
+
+        .streamer-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .streamer-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #6366f1 0%, #d946ef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .streamer-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.15rem;
+        }
+
+        [data-bs-theme="dark"] .streamer-name {
+            color: white;
+        }
+
+        [data-bs-theme="light"] .streamer-name {
+            color: #0f172a;
+        }
+
+        .streamer-username {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .streamer-body {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            flex-grow: 1;
+        }
+
+        .streamer-desc {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            height: 4.2em; /* keeps cards consistent */
+        }
+
+        [data-bs-theme="dark"] .streamer-desc {
+            color: #d1d5db;
+        }
+
+        [data-bs-theme="light"] .streamer-desc {
+            color: #475569;
+        }
+
+        .price-section {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        [data-bs-theme="dark"] .price-section {
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        [data-bs-theme="light"] .price-section {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .price-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        [data-bs-theme="dark"] .price-item:first-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        [data-bs-theme="light"] .price-item:first-child {
+            border-right: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .price-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        [data-bs-theme="dark"] .price-value {
+            color: #c7d2fe;
+        }
+        [data-bs-theme="dark"] .price-value.fast {
+            color: #fbcfe8;
+        }
+
+        [data-bs-theme="light"] .price-value {
+            color: #4f46e5;
+        }
+        [data-bs-theme="light"] .price-value.fast {
+            color: #db2777;
+        }
+
+        .btn-book {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            text-align: center;
+            display: block;
+        }
+        .btn-book:hover {
+            box-shadow: 0 5px 15px rgba(168, 85, 247, 0.4);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            border-radius: 24px;
+        }
+
+        [data-bs-theme="dark"] .empty-state {
+            background: rgba(30, 41, 59, 0.25);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        [data-bs-theme="light"] .empty-state {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px dashed rgba(0, 0, 0, 0.15);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #4b5563;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg py-3 navbar-custom">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand-gradient text-decoration-none" href="{{ url_for('index') }}">MabarQueue</a>
+            
+            <div class="d-flex align-items-center gap-2">
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle-btn" class="btn btn-sm rounded-pill px-3" onclick="toggleTheme()"></button>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-house me-1"></i> Beranda
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container mt-5">
+        
+        <!-- Search bar container -->
+        <div class="search-container">
+            <h2 class="text-center text-body-emphasis mb-4">Cari Partner Mabar Terbaik Anda</h2>
+            <form action="{{ url_for('customer.search') }}" method="GET">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control form-control-search text-body bg-body-tertiary" placeholder="Cari nama streamer..." value="{{ query }}" autocomplete="off">
+                    <button class="btn btn-search" type="submit">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i> Cari
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Streamers Grid -->
+        {% if streamers %}
+            <h3 class="mb-4 text-body-emphasis">Streamer Terdaftar</h3>
+            <div class="row g-4">
+                {% for streamer in streamers %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="streamer-card">
+                            <div>
+                                <!-- Header -->
+                                <div class="streamer-header">
+                                    <div class="streamer-avatar">
+                                        {{ streamer.name[0] | upper }}
+                                    </div>
+                                    <div>
+                                        <div class="streamer-name text-body-emphasis">{{ streamer.name }}</div>
+                                        <div class="streamer-username">@{{ streamer.username }}</div>
+                                    </div>
+                                </div>
+                                <!-- Body -->
+                                <div class="streamer-body">
+                                    <div class="streamer-desc">
+                                        {{ streamer.description or "Penyedia jasa mabar profesional siap membantu Anda meningkatkan rank dan bersenang-senang." }}
+                                    </div>
+                                    
+                                    <!-- Prices -->
+                                    <div class="price-section">
+                                        <div class="price-item">
+                                            <div class="price-label">Regular</div>
+                                            <div class="price-value">Rp {{ "{:,.0f}".format(streamer.regular_price) }}</div>
+                                        </div>
+                                        <div class="price-item">
+                                            <div class="price-label">Fast Track</div>
+                                            <div class="price-value fast">Rp {{ "{:,.0f}".format(streamer.fast_track_price) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action button -->
+                            <div class="p-3 pt-0">
+                                <a href="{{ url_for('customer.order', streamer_id=streamer.id) }}" class="btn-book w-100">
+                                    <i class="fa-solid fa-ticket me-1"></i> Pesan Jasa Mabar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fa-solid fa-gamepad"></i></div>
+                <h4 class="text-body-emphasis">Streamer Tidak Ditemukan</h4>
+                <p class="text-body-secondary">Maaf, kami tidak dapat menemukan streamer dengan nama "{{ query }}". Coba cari kata kunci lainnya.</p>
+                <a href="{{ url_for('customer.search') }}" class="btn btn-outline-secondary mt-3 rounded-pill">Reset Pencarian</a>
+            </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Theme Toggle Logic -->
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeBtn(newTheme);
+        }
+
+        function updateThemeBtn(theme) {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                if (theme === 'dark') {
+                    btn.innerHTML = '<i class="fa-solid fa-sun me-1"></i> Terang';
+                    btn.className = 'btn btn-outline-warning btn-sm rounded-pill px-3';
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-moon me-1"></i> Gelap';
+                    btn.className = 'btn btn-outline-dark btn-sm rounded-pill px-3';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+            updateThemeBtn(currentTheme);
+        });
+    </script>
+</body>
+</html>

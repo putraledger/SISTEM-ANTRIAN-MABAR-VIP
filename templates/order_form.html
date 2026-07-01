@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MabarQueue VIP - Form Pemesanan</title>
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Color Mode Initializer -->
+    <script>
+        (function() {
+            const storedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', storedTheme);
+        })();
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0b0f19 0%, #0f172a 60%, #1e1b4b 100%);
+            color: #f3f4f6;
+        }
+
+        [data-bs-theme="light"] body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #e2e8f0 100%);
+            color: #1e293b;
+        }
+
+        .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        .glow-circle-1 {
+            width: 300px;
+            height: 300px;
+            background: #6366f1;
+            top: 10%;
+            left: 10%;
+        }
+        .glow-circle-2 {
+            width: 400px;
+            height: 400px;
+            background: #d946ef;
+            bottom: 10%;
+            right: 10%;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        [data-bs-theme="dark"] .glass-card {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-bs-theme="light"] .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+        }
+
+        .streamer-info-box {
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        [data-bs-theme="dark"] .streamer-info-box {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        [data-bs-theme="light"] .streamer-info-box {
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .streamer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6366f1 0%, #d946ef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .form-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        [data-bs-theme="dark"] .form-label {
+            color: #d1d5db;
+        }
+
+        [data-bs-theme="light"] .form-label {
+            color: #475569;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .form-control, [data-bs-theme="dark"] .form-select {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f3f4f6 !important;
+        }
+        [data-bs-theme="dark"] .form-control::placeholder {
+            color: #6b7280;
+        }
+        [data-bs-theme="dark"] .form-control:focus, [data-bs-theme="dark"] .form-select:focus {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        [data-bs-theme="light"] .form-control, [data-bs-theme="light"] .form-select {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a !important;
+        }
+        [data-bs-theme="light"] .form-control::placeholder {
+            color: #94a3b8;
+        }
+        [data-bs-theme="light"] .form-control:focus, [data-bs-theme="light"] .form-select:focus {
+            background: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        [data-bs-theme="dark"] .form-select option {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        [data-bs-theme="light"] .form-select option {
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+
+        /* Radio Pricing Options */
+        .price-option-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .price-radio-card {
+            border-radius: 16px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        [data-bs-theme="dark"] .price-radio-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.3);
+        }
+        [data-bs-theme="dark"] .price-radio-card:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        [data-bs-theme="light"] .price-radio-card {
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.6);
+        }
+        [data-bs-theme="light"] .price-radio-card:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            background: #ffffff;
+        }
+
+        .price-radio-input {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            accent-color: #6366f1;
+        }
+
+        .price-radio-input:checked + .price-card-content {
+            color: inherit;
+        }
+
+        [data-bs-theme="dark"] .price-radio-card.selected-regular {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        [data-bs-theme="light"] .price-radio-card.selected-regular {
+            border-color: #2563eb;
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        [data-bs-theme="dark"] .price-radio-card.selected-fast {
+            border-color: #d946ef;
+            background: rgba(217, 70, 239, 0.1);
+        }
+
+        [data-bs-theme="light"] .price-radio-card.selected-fast {
+            border-color: #db2777;
+            background: rgba(217, 70, 239, 0.08);
+        }
+
+        .btn-order {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #d946ef 100%);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        .btn-order:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.6);
+            color: white;
+        }
+
+        .alert {
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Glow background objects -->
+    <div class="glow-circle glow-circle-1"></div>
+    <div class="glow-circle glow-circle-2"></div>
+
+    <!-- Floating Theme Toggle -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+        <button id="theme-toggle-btn" class="btn btn-sm" onclick="toggleTheme()"></button>
+    </div>
+
+    <div class="glass-card">
+        <h3 class="text-body-emphasis text-center mb-1">Form Pemesanan Mabar</h3>
+        <p class="text-body-secondary text-center mb-4">Silakan isi formulir bermain Anda di bawah ini</p>
+
+        <!-- Streamer Card mini info -->
+        <div class="streamer-info-box">
+            <div class="streamer-avatar">
+                {{ streamer.name[0] | upper }}
+            </div>
+            <div>
+                <div class="text-body-emphasis fw-bold">{{ streamer.name }}</div>
+                <div class="text-body-secondary small">Mabar Partner &bull; @{{ streamer.username }}</div>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('customer.order', streamer_id=streamer.id) }}" method="POST">
+            
+            <!-- Customer Name -->
+            <div class="mb-3">
+                <label for="customer_name" class="form-label">Nama Anda</label>
+                <input type="text" class="form-control" id="customer_name" name="customer_name" placeholder="Masukkan nama panggilan Anda" required>
+            </div>
+
+            <!-- Row: Game ID & Nickname -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="game_id" class="form-label">Game ID / User ID Game</label>
+                    <input type="text" class="form-control" id="game_id" name="game_id" placeholder="cth: 12345678 (1234)" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="nickname_game" class="form-label">Nickname Game</label>
+                    <input type="text" class="form-control" id="nickname_game" name="nickname_game" placeholder="Masukkan nickname in-game" required>
+                </div>
+            </div>
+
+            <!-- Service Type & Pricing Cards -->
+            <label class="form-label d-block">Pilih Layanan</label>
+            <div class="price-option-container">
+                <!-- Regular Card -->
+                <div class="price-radio-card" id="card-regular" onclick="selectService('regular')">
+                    <input type="radio" name="service_type" id="service-regular" value="regular" class="price-radio-input" required checked>
+                    <div class="price-card-content">
+                        <div class="fw-bold mb-1" style="color: #3b82f6;"><i class="fa-solid fa-users me-1"></i> Regular</div>
+                        <div class="small text-body-secondary mb-2">Antrean standar FIFO</div>
+                        <div class="fw-bold text-body-emphasis">Rp {{ "{:,.0f}".format(streamer.regular_price) }} <span class="small text-muted">/match</span></div>
+                    </div>
+                </div>
+
+                <!-- Fast Track Card -->
+                <div class="price-radio-card" id="card-fast" onclick="selectService('fast_track')">
+                    <input type="radio" name="service_type" id="service-fast" value="fast_track" class="price-radio-input" required>
+                    <div class="price-card-content">
+                        <div class="fw-bold mb-1" style="color: #d946ef;"><i class="fa-solid fa-bolt me-1"></i> Fast Track</div>
+                        <div class="small text-body-secondary mb-2">Prioritas Utama</div>
+                        <div class="fw-bold text-body-emphasis">Rp {{ "{:,.0f}".format(streamer.fast_track_price) }} <span class="small text-muted">/match</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Matches -->
+            <div class="mb-4">
+                <label for="total_match" class="form-label">Jumlah Pertandingan (Match)</label>
+                <select class="form-select" id="total_match" name="total_match" required>
+                    {% for i in range(1, 11) %}
+                        <option value="{{ i }}">{{ i }} Match</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="row g-2">
+                <div class="col-6">
+                    <a href="{{ url_for('customer.search') }}" class="btn btn-outline-secondary w-100 rounded-pill py-2">
+                        <i class="fa-solid fa-chevron-left me-1"></i> Batal
+                    </a>
+                </div>
+                <div class="col-6">
+                    <button type="submit" class="btn btn-order w-100 rounded-pill py-2">
+                        Pesan Sekarang <i class="fa-solid fa-chevron-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Theme Toggle Logic -->
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeBtn(newTheme);
+        }
+
+        function updateThemeBtn(theme) {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                if (theme === 'dark') {
+                    btn.innerHTML = '<i class="fa-solid fa-sun me-1"></i> Terang';
+                    btn.className = 'btn btn-outline-warning btn-sm rounded-pill px-3';
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-moon me-1"></i> Gelap';
+                    btn.className = 'btn btn-outline-dark btn-sm rounded-pill px-3';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+            updateThemeBtn(currentTheme);
+        });
+    </script>
+    
+    <script>
+        function selectService(type) {
+            const radioRegular = document.getElementById('service-regular');
+            const radioFast = document.getElementById('service-fast');
+            const cardRegular = document.getElementById('card-regular');
+            const cardFast = document.getElementById('card-fast');
+            
+            if (type === 'regular') {
+                radioRegular.checked = true;
+                cardRegular.classList.add('selected-regular');
+                cardFast.classList.remove('selected-fast');
+            } else {
+                radioFast.checked = true;
+                cardFast.classList.add('selected-fast');
+                cardRegular.classList.remove('selected-regular');
+            }
+        }
+        
+        // Run on load to set initial class
+        window.onload = function() {
+            selectService('regular');
+        }
+    </script>
+</body>
+</html>

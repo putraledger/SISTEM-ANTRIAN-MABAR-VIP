@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MabarQueue VIP - Login Streamer</title>
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Color Mode Initializer -->
+    <script>
+        (function() {
+            const storedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', storedTheme);
+        })();
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e1b4b 100%);
+            color: #f3f4f6;
+        }
+
+        [data-bs-theme="light"] body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+            color: #1e293b;
+        }
+
+        /* Decorative Background Glows */
+        .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .glow-circle-1 {
+            width: 300px;
+            height: 300px;
+            background: #6366f1;
+            top: 10%;
+            left: 10%;
+        }
+        .glow-circle-2 {
+            width: 400px;
+            height: 400px;
+            background: #d946ef;
+            bottom: 10%;
+            right: 10%;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            z-index: 10;
+        }
+
+        [data-bs-theme="dark"] .glass-card {
+            background: rgba(17, 24, 39, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        [data-bs-theme="light"] .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+        }
+
+        .brand-logo {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1 0%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .form-control {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f3f4f6 !important;
+        }
+        [data-bs-theme="dark"] .form-control:focus {
+            background: rgba(31, 41, 55, 0.8);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        [data-bs-theme="light"] .form-control {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a !important;
+        }
+        [data-bs-theme="light"] .form-control:focus {
+            background: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-primary-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #d946ef 100%);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            padding: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        .btn-primary-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.5);
+            color: white;
+        }
+
+        .text-link {
+            color: #a855f7;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        .text-link:hover {
+            color: #d946ef;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Glow background objects -->
+    <div class="glow-circle glow-circle-1"></div>
+    <div class="glow-circle glow-circle-2"></div>
+
+    <!-- Floating Theme Toggle -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+        <button id="theme-toggle-btn" class="btn btn-sm" onclick="toggleTheme()"></button>
+    </div>
+
+    <div class="glass-card">
+        <div class="brand-logo">MabarQueue</div>
+        <div class="text-body-secondary text-center mb-4 small">VIP Streamer Dashboard Access</div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('streamer.login') }}" method="POST">
+            <!-- Username -->
+            <div class="mb-3">
+                <label for="username" class="form-label text-body-secondary small fw-bold mb-2">Username</label>
+                <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username Anda" required autocomplete="username">
+            </div>
+
+            <!-- Password -->
+            <div class="mb-4">
+                <label for="password" class="form-label text-body-secondary small fw-bold mb-2">Password</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid mb-4">
+                <button type="submit" class="btn btn-primary-gradient">Masuk Ke Dashboard</button>
+            </div>
+
+            <!-- Register Link -->
+            <div class="text-center text-body-secondary small">
+                Belum punya akun? <a href="{{ url_for('streamer.register') }}" class="text-link">Daftar Sekarang</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Theme Toggle Logic -->
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeBtn(newTheme);
+        }
+
+        function updateThemeBtn(theme) {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                if (theme === 'dark') {
+                    btn.innerHTML = '<i class="fa-solid fa-sun me-1"></i> Terang';
+                    btn.className = 'btn btn-outline-warning btn-sm rounded-pill px-3';
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-moon me-1"></i> Gelap';
+                    btn.className = 'btn btn-outline-dark btn-sm rounded-pill px-3';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+            updateThemeBtn(currentTheme);
+        });
+    </script>
+</body>
+</html>

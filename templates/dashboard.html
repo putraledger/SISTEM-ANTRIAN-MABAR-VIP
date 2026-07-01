@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MabarQueue VIP - Streamer Dashboard</title>
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Color Mode Initializer -->
+    <script>
+        (function() {
+            const storedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', storedTheme);
+        })();
+    </script>
+
+    <!-- Custom CSS for Premium Gaming UI -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding-bottom: 3rem;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0b0f19 0%, #0f172a 60%, #1e1b4b 100%);
+            color: #f3f4f6;
+        }
+
+        [data-bs-theme="light"] body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #e2e8f0 100%);
+            color: #1e293b;
+        }
+
+        .navbar-custom {
+            backdrop-filter: blur(12px);
+            transition: background 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .navbar-custom {
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        [data-bs-theme="light"] .navbar-custom {
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .navbar-brand-gradient {
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1 0%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .glass-card {
+            background: rgba(30, 41, 59, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        [data-bs-theme="light"] .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+        }
+
+        .profile-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .profile-price-badge {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: #6366f1;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-price-badge.fast-track {
+            background: rgba(217, 70, 239, 0.1);
+            border: 1px solid rgba(217, 70, 239, 0.25);
+            color: #d946ef;
+        }
+
+        .next-match-card {
+            text-align: center;
+            padding: 2.5rem 2rem;
+            border-radius: 24px;
+        }
+
+        [data-bs-theme="dark"] .next-match-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(217, 70, 239, 0.15) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
+        }
+
+        [data-bs-theme="light"] .next-match-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(217, 70, 239, 0.05) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.05);
+        }
+
+        .btn-next-match {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #d946ef 100%);
+            border: none;
+            color: white;
+            border-radius: 16px;
+            padding: 1rem 3rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.4);
+            text-transform: uppercase;
+        }
+        .btn-next-match:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(217, 70, 239, 0.6);
+            color: white;
+        }
+
+        .lobby-section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.5rem;
+        }
+        
+        [data-bs-theme="light"] .lobby-section-title {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .lobby-section-title i {
+            font-size: 1.1rem;
+        }
+
+        /* Order Cards inside Queue */
+        .order-card {
+            border-left: 5px solid #6b7280; /* Default Grey */
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        [data-bs-theme="dark"] .order-card {
+            background: rgba(15, 23, 42, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            border-right: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        [data-bs-theme="light"] .order-card {
+            background: #ffffff;
+            border-top: 1px solid rgba(0, 0, 0, 0.04);
+            border-right: 1px solid rgba(0, 0, 0, 0.04);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .order-card:hover {
+            transform: translateX(4px);
+        }
+        
+        [data-bs-theme="dark"] .order-card:hover {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        [data-bs-theme="light"] .order-card:hover {
+            background: #f8fafc;
+        }
+
+        /* Status colors */
+        .order-playing {
+            border-left-color: #10b981 !important; /* Emerald */
+        }
+        .order-ready {
+            border-left-color: #f59e0b !important; /* Amber */
+        }
+        .order-fast-track {
+            border-left-color: #d946ef !important; /* Fuchsia */
+        }
+        .order-regular {
+            border-left-color: #3b82f6 !important; /* Blue */
+        }
+        .order-paused {
+            border-left-color: #6b7280 !important; /* Grey */
+            opacity: 0.6;
+        }
+
+        .booking-code {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        [data-bs-theme="dark"] .booking-code { color: #ffffff; }
+        [data-bs-theme="light"] .booking-code { color: #0f172a; }
+
+        .customer-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .game-detail {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .match-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+        }
+        
+        [data-bs-theme="light"] .match-badge {
+            background: rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            color: #4b5563;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .alert {
+            border-radius: 12px;
+            font-size: 0.95rem;
+        }
+
+        /* Modal custom design adapting to Light/Dark modes */
+        .modal-content-custom {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+        }
+        [data-bs-theme="dark"] .modal-content-custom {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        [data-bs-theme="light"] .modal-content-custom {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        [data-bs-theme="dark"] .modal-header-custom, [data-bs-theme="dark"] .modal-footer-custom {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        [data-bs-theme="light"] .modal-header-custom, [data-bs-theme="light"] .modal-footer-custom {
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg py-3 navbar-custom">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand-gradient text-decoration-none" href="#">MabarQueue</a>
+            
+            <div class="d-flex align-items-center gap-2">
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle-btn" class="btn btn-sm rounded-pill px-3" onclick="toggleTheme()"></button>
+                
+                <span class="text-body-secondary d-none d-md-inline ms-2">Halo, <strong>{{ streamer.name }}</strong></span>
+                <a href="{{ url_for('streamer.logout') }}" class="btn btn-outline-danger btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container mt-4">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show mb-4" role="alert">
+                        <i class="fa-solid fa-circle-check me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Profile Section -->
+        <div class="glass-card">
+            <div class="row align-items-center">
+                <div class="col-12 col-md-8 mb-3 mb-md-0 text-center text-md-start">
+                    <h2 class="profile-title text-body-emphasis fw-bold">{{ streamer.name }}</h2>
+                    <p class="text-body-secondary mb-0">@{{ streamer.username }} &bull; {{ streamer.description or "Tidak ada deskripsi profil." }}</p>
+                </div>
+                <div class="col-12 col-md-4 text-center text-md-end d-flex flex-wrap gap-2 justify-content-center justify-content-md-end align-items-center">
+                    <div class="profile-price-badge">
+                        <i class="fa-solid fa-gamepad"></i> Regular: Rp {{ "{:,.0f}".format(streamer.regular_price) }}
+                    </div>
+                    <div class="profile-price-badge fast-track">
+                        <i class="fa-solid fa-bolt"></i> Fast: Rp {{ "{:,.0f}".format(streamer.fast_track_price) }}
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#updatePricesModal" style="font-weight: 600; font-size: 0.85rem; padding: 0.4rem 0.9rem;">
+                        <i class="fa-solid fa-gears"></i> Edit Harga
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Match Glowing Button Controller -->
+        <div class="glass-card next-match-card mb-4">
+            <h3 class="mb-3 text-body-emphasis fw-bold">Mulai Putaran Pertandingan Berikutnya</h3>
+            <p class="text-body-secondary mb-4 max-width-md mx-auto">
+                Tekan tombol di bawah untuk menyelesaikan sesi bermain yang sedang berjalan (Playing). Sistem akan otomatis memperbarui sisa match pemain dan memanggil pemain berikutnya berdasarkan antrean prioritas.
+            </p>
+            <form action="/streamer/next-match" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-next-match">
+                    <i class="fa-solid fa-circle-play me-2"></i> Next Match
+                </button>
+            </form>
+        </div>
+
+        <!-- Queues Split in Columns -->
+        <div class="row">
+            
+            <!-- LEFT COLUMN: ACTIVE LOBBY (PLAYING & READY CHECK) -->
+            <div class="col-12 col-lg-6">
+                
+                <!-- PLAYING SECTION -->
+                <div class="glass-card">
+                    <div class="lobby-section-title text-success fw-bold">
+                        <i class="fa-solid fa-circle-play"></i> Sedang Bermain (Playing)
+                    </div>
+                    
+                    {% set playing_orders = orders | selectattr('status', 'equalto', 'playing') | list %}
+                    {% if playing_orders %}
+                        {% for order in playing_orders %}
+                            <div class="order-card order-playing">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <span class="booking-code">{{ order.booking_code }}</span>
+                                        <div class="customer-name mt-1 text-body-emphasis">{{ order.customer_name }}</div>
+                                    </div>
+                                    <span class="badge bg-success status-badge">Playing</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="game-detail text-body-secondary">
+                                        <i class="fa-solid fa-id-card me-1"></i> {{ order.nickname_game }} ({{ order.game_id }})
+                                    </span>
+                                    <span class="match-badge">
+                                        Match {{ order.total_match - order.remaining_match + 1 }} of {{ order.total_match }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">Tidak ada yang sedang bermain.</div>
+                    {% endif %}
+                </div>
+
+                <!-- READY CHECK SECTION -->
+                <div class="glass-card">
+                    <div class="lobby-section-title text-warning fw-bold">
+                        <i class="fa-solid fa-spinner fa-spin-pulse"></i> Konfirmasi Kesiapan (Ready Check)
+                    </div>
+                    
+                    {% set ready_orders = orders | selectattr('status', 'equalto', 'ready_check') | list %}
+                    {% if ready_orders %}
+                        {% for order in ready_orders %}
+                            <div class="order-card order-ready">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <span class="booking-code">{{ order.booking_code }}</span>
+                                        <div class="customer-name mt-1 text-body-emphasis">{{ order.customer_name }}</div>
+                                    </div>
+                                    <span class="badge bg-warning text-dark status-badge">Ready Check</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="game-detail text-body-secondary">
+                                        <i class="fa-solid fa-id-card me-1"></i> {{ order.nickname_game }} ({{ order.game_id }})
+                                    </span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <!-- Skip button form -->
+                                        <form action="/streamer/skip/{{ order.id }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2 rounded" style="font-size: 0.75rem;" title="Skip Player">
+                                                <i class="fa-solid fa-forward"></i> Skip
+                                            </button>
+                                        </form>
+                                        <span class="match-badge text-warning-emphasis">
+                                            {{ order.remaining_match }} Match sisa
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">Tidak ada pemain dalam ready check.</div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: WAITING QUEUE (FAST TRACK & REGULAR) -->
+            <div class="col-12 col-lg-6">
+                
+                <!-- FAST TRACK QUEUE -->
+                <div class="glass-card">
+                    <div class="lobby-section-title fw-bold" style="color: #d946ef !important;">
+                        <i class="fa-solid fa-bolt"></i> Antrean Fast Track
+                    </div>
+                    
+                    {% set fast_track_orders = orders | selectattr('status', 'equalto', 'waiting') | selectattr('priority', 'equalto', 1) | list %}
+                    {% if fast_track_orders %}
+                        {% for order in fast_track_orders %}
+                            <div class="order-card order-fast-track">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <span class="booking-code">{{ order.booking_code }}</span>
+                                        <div class="customer-name mt-1 text-body-emphasis">{{ order.customer_name }}</div>
+                                    </div>
+                                    <span class="badge status-badge" style="background: rgba(217, 70, 239, 0.15); border: 1px solid rgba(217, 70, 239, 0.3); color: #d946ef;">Fast Track</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="game-detail text-body-secondary">
+                                        <i class="fa-solid fa-id-card me-1"></i> {{ order.nickname_game }} ({{ order.game_id }})
+                                    </span>
+                                    <span class="match-badge">
+                                        {{ order.total_match }} Match
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">Antrean Fast Track kosong.</div>
+                    {% endif %}
+                </div>
+
+                <!-- REGULAR QUEUE -->
+                <div class="glass-card">
+                    <div class="lobby-section-title fw-bold" style="color: #3b82f6 !important;">
+                        <i class="fa-solid fa-users"></i> Antrean Reguler
+                    </div>
+                    
+                    {% set regular_orders = orders | selectattr('status', 'equalto', 'waiting') | selectattr('priority', 'equalto', 2) | list %}
+                    {% if regular_orders %}
+                        {% for order in regular_orders %}
+                            <div class="order-card order-regular">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <span class="booking-code">{{ order.booking_code }}</span>
+                                        <div class="customer-name mt-1 text-body-emphasis">{{ order.customer_name }}</div>
+                                    </div>
+                                    <span class="badge status-badge" style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: #3b82f6;">Regular</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="game-detail text-body-secondary">
+                                        <i class="fa-solid fa-id-card me-1"></i> {{ order.nickname_game }} ({{ order.game_id }})
+                                    </span>
+                                    <span class="match-badge">
+                                        {{ order.total_match }} Match
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">Antrean Reguler kosong.</div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FULL WIDTH ROW: PAUSED QUEUE -->
+        <div class="row">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="lobby-section-title text-secondary fw-bold">
+                        <i class="fa-solid fa-circle-pause"></i> Istirahat / Ditangguhkan (Paused)
+                    </div>
+                    
+                    {% set paused_orders = orders | selectattr('status', 'equalto', 'paused') | list %}
+                    {% if paused_orders %}
+                        <div class="row g-2">
+                            {% for order in paused_orders %}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="order-card order-paused">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div>
+                                                <span class="booking-code">{{ order.booking_code }}</span>
+                                                <div class="customer-name mt-1 text-body-emphasis">{{ order.customer_name }}</div>
+                                            </div>
+                                            <span class="badge bg-secondary status-badge">Paused</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mt-3">
+                                            <span class="game-detail text-body-secondary">
+                                                <i class="fa-solid fa-id-card me-1"></i> {{ order.nickname_game }}
+                                            </span>
+                                            <span class="match-badge">
+                                                Sisa: {{ order.remaining_match }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state py-1">Tidak ada pemain yang ditangguhkan.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal Edit Harga -->
+    <div class="modal fade" id="updatePricesModal" tabindex="-1" aria-labelledby="updatePricesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom">
+                <div class="modal-header modal-header-custom">
+                    <h5 class="modal-title fw-bold text-body-emphasis" id="updatePricesModalLabel">Edit Harga Layanan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ url_for('streamer.update_prices') }}" method="POST">
+                    <div class="modal-body text-start">
+                        <div class="mb-3">
+                            <label for="regular_price" class="form-label small fw-bold text-body-secondary">Tarif Match Regular (Rp)</label>
+                            <input type="number" class="form-control text-body bg-body-tertiary" id="regular_price" name="regular_price" value="{{ streamer.regular_price | int }}" min="0" required style="border-radius: 12px; padding: 0.75rem 1rem;">
+                        </div>
+                        <div class="mb-3">
+                            <label for="fast_track_price" class="form-label small fw-bold text-body-secondary">Tarif Match Fast Track (Rp)</label>
+                            <input type="number" class="form-control text-body bg-body-tertiary" id="fast_track_price" name="fast_track_price" value="{{ streamer.fast_track_price | int }}" min="0" required style="border-radius: 12px; padding: 0.75rem 1rem;">
+                        </div>
+                    </div>
+                    <div class="modal-footer modal-footer-custom">
+                        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4" style="background: linear-gradient(135deg, #6366f1 0%, #d946ef 100%); border: none;">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Theme Toggle Logic -->
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeBtn(newTheme);
+        }
+
+        function updateThemeBtn(theme) {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                if (theme === 'dark') {
+                    btn.innerHTML = '<i class="fa-solid fa-sun me-1"></i> Terang';
+                    btn.className = 'btn btn-outline-warning btn-sm rounded-pill px-3';
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-moon me-1"></i> Gelap';
+                    btn.className = 'btn btn-outline-dark btn-sm rounded-pill px-3';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+            updateThemeBtn(currentTheme);
+        });
+
+        // Auto refresh page every 5 seconds to get live queue updates
+        setInterval(function() {
+            location.reload();
+        }, 5000);
+    </script>
+</body>
+</html>

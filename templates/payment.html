@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MabarQueue VIP - Simulasi Pembayaran</title>
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Color Mode Initializer -->
+    <script>
+        (function() {
+            const storedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', storedTheme);
+        })();
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0b0f19 0%, #0f172a 60%, #1e1b4b 100%);
+            color: #f3f4f6;
+        }
+
+        [data-bs-theme="light"] body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #e2e8f0 100%);
+            color: #1e293b;
+        }
+
+        .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        .glow-circle-1 {
+            width: 300px;
+            height: 300px;
+            background: #6366f1;
+            top: 10%;
+            left: 10%;
+        }
+        .glow-circle-2 {
+            width: 400px;
+            height: 400px;
+            background: #d946ef;
+            bottom: 10%;
+            right: 10%;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        [data-bs-theme="dark"] .glass-card {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-bs-theme="light"] .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+        }
+
+        .invoice-box {
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        [data-bs-theme="dark"] .invoice-box {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        [data-bs-theme="light"] .invoice-box {
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .booking-code {
+            font-family: monospace;
+            font-weight: 700;
+            color: #a855f7;
+            font-size: 1.25rem;
+        }
+
+        .invoice-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9ca3af;
+        }
+
+        .invoice-total {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #10b981;
+        }
+
+        /* Payment Method selector styling */
+        .payment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .payment-card {
+            border-radius: 12px;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        [data-bs-theme="dark"] .payment-card {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.3);
+        }
+        [data-bs-theme="dark"] .payment-card:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        [data-bs-theme="light"] .payment-card {
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.6);
+        }
+        [data-bs-theme="light"] .payment-card:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            background: #ffffff;
+        }
+
+        .payment-input {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            accent-color: #6366f1;
+        }
+
+        [data-bs-theme="dark"] .payment-card.selected {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.15);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+        }
+
+        [data-bs-theme="light"] .payment-card.selected {
+            border-color: #4f46e5;
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.08);
+        }
+
+        .payment-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            color: #9ca3af;
+        }
+        .payment-card.selected .payment-icon {
+            color: #818cf8;
+        }
+
+        .btn-simulate {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            border-radius: 16px;
+            padding: 0.85rem;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        .btn-simulate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.6);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Glow background objects -->
+    <div class="glow-circle glow-circle-1"></div>
+    <div class="glow-circle glow-circle-2"></div>
+
+    <!-- Floating Theme Toggle -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+        <button id="theme-toggle-btn" class="btn btn-sm" onclick="toggleTheme()"></button>
+    </div>
+
+    <div class="glass-card">
+        <h3 class="text-body-emphasis text-center mb-1">Simulasi Pembayaran</h3>
+        <p class="text-body-secondary text-center mb-4">Selesaikan pembayaran untuk masuk ke antrean bermain</p>
+
+        <!-- Invoice Info Box -->
+        <div class="invoice-box">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="invoice-title">Kode Booking</span>
+                <span class="booking-code">{{ order.booking_code }}</span>
+            </div>
+            
+            <div class="row g-2 mb-3 py-2 border-top border-bottom border-secondary border-opacity-25">
+                <div class="col-6">
+                    <span class="text-body-secondary small">Partner Streamer:</span>
+                    <div class="fw-bold text-body-emphasis">{{ order.streamer.name }}</div>
+                </div>
+                <div class="col-6 text-end">
+                    <span class="text-body-secondary small">Tipe Layanan:</span>
+                    <div class="fw-bold text-body-emphasis capitalize">{{ order.service_type }}</div>
+                </div>
+                <div class="col-6 mt-2">
+                    <span class="text-body-secondary small">Jumlah Sesi:</span>
+                    <div class="fw-bold text-body-emphasis">{{ order.total_match }} Match</div>
+                </div>
+                <div class="col-6 text-end mt-2">
+                    <span class="text-body-secondary small">Harga per Match:</span>
+                    <div class="fw-bold text-body-emphasis">Rp {{ "{:,.0f}".format(order.price_per_match) }}</div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="invoice-title fw-bold">Total Pembayaran</span>
+                <span class="invoice-total">Rp {{ "{:,.0f}".format(order.total_price) }}</span>
+            </div>
+        </div>
+
+        <!-- Payment selection form -->
+        <form action="{{ url_for('customer.payment', booking_code=order.booking_code) }}" method="POST">
+            
+            <label class="form-label d-block fw-bold mb-3"><i class="fa-solid fa-credit-card me-1 text-primary"></i> Pilih Metode Pembayaran</label>
+            
+            <div class="payment-grid">
+                {% if payment_methods %}
+                    {% for pm in payment_methods %}
+                        <div class="payment-card" id="pm-card-{{ pm.id }}" onclick="selectPayment({{ pm.id }})">
+                            <input type="radio" name="payment_method_id" id="pm-input-{{ pm.id }}" value="{{ pm.id }}" class="payment-input" required>
+                            <div class="payment-icon">
+                                {% if pm.type == 'qris' %}
+                                    <i class="fa-solid fa-qrcode"></i>
+                                {% elif pm.type == 'ewallet' %}
+                                    <i class="fa-solid fa-wallet"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-building-columns"></i>
+                                {% endif %}
+                            </div>
+                            <div class="text-body-emphasis small fw-bold">{{ pm.name }}</div>
+                            <div class="text-body-secondary" style="font-size: 0.65rem; text-transform: uppercase;">{{ pm.type }}</div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Fallback methods if none in DB -->
+                    <div class="payment-card selected" onclick="selectPayment(1)">
+                        <input type="radio" name="payment_method_id" value="1" class="payment-input" checked required>
+                        <div class="payment-icon"><i class="fa-solid fa-qrcode"></i></div>
+                        <div class="text-body-emphasis small fw-bold">QRIS</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Action buttons -->
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-simulate">
+                    <i class="fa-solid fa-check-circle me-1"></i> Simulasikan Pembayaran Berhasil
+                </button>
+            </div>
+            
+            <div class="text-center">
+                <a href="{{ url_for('customer.search') }}" class="text-body-secondary text-decoration-none small">
+                    <i class="fa-solid fa-chevron-left me-1"></i> Batal dan cari streamer lain
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Theme Toggle Logic -->
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeBtn(newTheme);
+        }
+
+        function updateThemeBtn(theme) {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                if (theme === 'dark') {
+                    btn.innerHTML = '<i class="fa-solid fa-sun me-1"></i> Terang';
+                    btn.className = 'btn btn-outline-warning btn-sm rounded-pill px-3';
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-moon me-1"></i> Gelap';
+                    btn.className = 'btn btn-outline-dark btn-sm rounded-pill px-3';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+            updateThemeBtn(currentTheme);
+        });
+    </script>
+    
+    <script>
+        function selectPayment(id) {
+            // Remove selection class from all cards
+            const cards = document.querySelectorAll('.payment-card');
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            // Add selection class and check the radio button
+            const selectedCard = document.getElementById('pm-card-' + id);
+            const selectedInput = document.getElementById('pm-input-' + id);
+            if (selectedCard && selectedInput) {
+                selectedCard.classList.add('selected');
+                selectedInput.checked = true;
+            }
+        }
+        
+        // Auto select first method on load
+        window.onload = function() {
+            const firstRadio = document.querySelector('.payment-input');
+            if (firstRadio) {
+                const id = firstRadio.value;
+                selectPayment(id);
+            }
+        }
+    </script>
+</body>
+</html>
